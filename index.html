@@ -318,12 +318,62 @@ body {
   }
 }
 
+/* CALENDAR HEADING AND RESOURCES */
+
+.calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.resources-button {
+  background: #FFC904;
+  color: #222;
+  padding: 12px 18px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.resources-button:hover {
+  background: #E5B500;
+}
+
+.resources-button[hidden] {
+  display: none;
+}
+
+@media (max-width: 500px) {
+  .calendar-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 12px;
+  }
+}
+
 </style>
 </head>
 
 <body>
 
-<h1>To-Do Calendar</h1>
+
+<div class="calendar-heading">
+
+  <h1>To-Do Calendar</h1>
+
+  <a id="resources-link"
+     class="resources-button"
+     target="_blank"
+     rel="noopener noreferrer"
+     hidden>
+    Useful Resources &#8599;
+  </a>
+
+</div>
+
 <div id="today"></div>
 
 <div class="controls">
@@ -335,82 +385,78 @@ body {
 
 <div class="calendar" id="calendar"></div>
 
+<script src="links.js"></script>
+
 <script>
+
+const params = new URLSearchParams(window.location.search);
+
+const section = params.get("section");
+
+const activeLinks = sectionLinks[section] || {};
+
+const resourcesLink = document.getElementById("resources-link");
+
+if (activeLinks.resources) {
+  resourcesLink.href = activeLinks.resources;
+  resourcesLink.hidden = false;
+}
+
 
 const tasks = [
   {
     title: "Artifact Check-in",
     due: "2027-01-31",
     description: "Bring your proposed artifact to office hours or show it to me after class.",
-    url: ""
+    url: activeLinks.artifact
   },
   {
     title: "CITI Training",
     due: "2027-02-07",
     description: "Complete the required CITI training before conducting interviews.",
-    url: ""
+    url: activeLinks.citi
   },
   {
     title: "Interview Scheduling",
     due: "2027-02-14",
     description: "Contact two adults who know your chosen artifact and can speak about it from experience.",
-    url: ""
+    url: activeLinks.interviews
   },
   {
     title: "Recording & Transcription",
     due: "2027-02-21",
     description: "Test the tools you will use to record and transcribe your interviews.",
-    url: ""
+    url: activeLinks.recording
   },
   {
     title: "Literature Review — 1st Attempt",
     due: "2027-03-07",
     description: "Submit your first attempt at the Literature Review to receive feedback.",
-    url: ""
+    url: activeLinks.literatureReview
   }
 ];
 
 
-const journals = [
-  {
-    due: "2027-01-17",
-    url: ""
-  },
-  {
-    due: "2027-01-24",
-    url: ""
-  },
-  {
-    due: "2027-01-31",
-    url: ""
-  },
-  {
-    due: "2027-02-07",
-    url: ""
-  },
-  {
-    due: "2027-02-14",
-    url: ""
-  },
-  {
-    due: "2027-02-21",
-    url: ""
-  },
-  {
-    due: "2027-02-28",
-    url: ""
-  }
+const journalDates = [
+  "2027-01-17",
+  "2027-01-24",
+  "2027-01-31",
+  "2027-02-07",
+  "2027-02-14",
+  "2027-02-21",
+  "2027-02-28"
 ];
 
-journals.forEach((journal, index) => {
+journalDates.forEach((date, index) => {
   tasks.push({
     title: `Research Journal — Entry ${index + 1}`,
-    due: journal.due,
+    due: date,
     description: "Complete and submit this week's Research Journal.",
     category: "journal",
-    url: journal.url
+    url: activeLinks[`journal${index + 1}`]
   });
 });
+
 
 
 const colors = [
