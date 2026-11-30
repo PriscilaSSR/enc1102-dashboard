@@ -156,6 +156,57 @@ button:hover {
   }
 }
 
+/* WEEKLY TASKS */
+
+.weekly-task {
+  padding: 18px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.weekly-task:first-child {
+  padding-top: 0;
+}
+
+.weekly-task:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.featured .weekly-task h2 {
+  font-size: 24px;
+  margin: 0 0 8px;
+}
+
+.weekly-task p {
+  margin: 8px 0;
+}
+
+.weekly-deadline {
+  color: #C62828;
+  font-weight: bold;
+  font-size: 16px;
+  margin-top: 12px;
+}
+
+/* UPCOMING SECTION */
+
+.section-heading {
+  grid-column: 1 / -1;
+  font-size: 22px;
+  margin: 10px 0 0;
+}
+
+/* JOURNAL REMINDER */
+
+.journal-reminder {
+  grid-column: 1 / -1;
+  background: #f3f4f6;
+  border-radius: 8px;
+  padding: 15px;
+  color: #555;
+  font-size: 14px;
+}
+
 </style>
 </head>
 
@@ -200,7 +251,27 @@ const tasks = [
     due: "2027-03-07",
     description: "Submit your first attempt at the Literature Review to receive feedback."
   }
+  
 ];
+
+const journalDates = [
+  "2027-01-17",
+  "2027-01-24",
+  "2027-01-31",
+  "2027-02-07",
+  "2027-02-14",
+  "2027-02-21",
+  "2027-02-28"
+];
+
+journalDates.forEach((date, index) => {
+  tasks.push({
+    title: `Research Journal — Entry ${index + 1}`,
+    due: date,
+    description: "Complete and submit this week's Research Journal.",
+    category: "journal"
+  });
+});
 
 const colors = [
   "#C62828",
@@ -244,43 +315,97 @@ function formatDate(date) {
   });
 }
 
+
 function renderCalendar() {
   const calendar = document.getElementById("calendar");
 
+  const weekStart = startOfWeek(currentDate);
+  const weekEnd = new Date(weekStart);
+  weekEnd.setUTCDate(weekEnd.getUTCDate() + 6);
+
   document.getElementById("today").textContent =
-    "Week of " + formatDate(startOfWeek(currentDate));
+    "Week of " + formatDate(weekStart) +
+    " – " + formatDate(weekEnd);
 
   calendar.innerHTML = "";
 
-  const upcoming = tasks
-    .filter(task => new Date(task.due + "T00:00:00Z") >= startOfWeek(currentDate))
-    .sort((a, b) => a.due.localeCompare(b.due))
-    .slice(0, 5);
+  const sorted = [...tasks].sort(
+    (a, b) => a.due.localeCompare(b.due)
+  );
+
+  // ALL ASSIGNMENTS DUE THIS WEEK
+
+  const thisWeek = sorted.filter(task => {
+    const due = new Date(task.due + "T00:00:00Z");
+    return due >= weekStart && due <= weekEnd;
+  });
+
+  // UPCOMING RESEARCH MILESTONES
+
+  const upcoming = sorted.filter(task => {
+    const due = new Date(task.due + "T00:00:00Z");
+
+    return due > weekEnd &&
+           task.category !== "journal";
+  }).slice(0, 4);
+
+  // FEATURED WEEKLY TASKS
+
+  calendar.innerHTML += `
+    <article class="task featured">
+      <div class="task-header"
+           style="background:#C62828">
+        Due This Week
+        (${thisWeek.length} tasks)
+      </div>
+
+      <div class="task-content">
+        ${
+          thisWeek.length === 0
+          ? "<p>No assignments due this week.</p>"
+          : thisWeek.map(task => `
+              <div class="weekly-task">
+                <h2>${task.title}</h2>
+                <p>${task.description}</p>
+                <div class="weekly-deadline">
+                  Due: ${formatDate(
+                    new Date(task.due + "T00:00:00Z")
+                  )}
+                </div>
+              </div>
+            `).join("")
+        }
+      </div>
+    </article>
+  `;
+
+  // UPCOMING SECTION TITLE
+
+  if (upcoming.length > 0) {
+    calendar.innerHTML += `
+      <h2 class="section-heading">
+        Upcoming Research Milestones
+      </h2>
+    `;
+  }
+
+  // UPCOMING CARDS
 
   upcoming.forEach((task, index) => {
     const due = new Date(task.due + "T00:00:00Z");
 
     const weeks = Math.round(
-      (startOfWeek(due) - startOfWeek(currentDate))
-      / 604800000
+      (startOfWeek(due) - weekStart) / 604800000
     );
 
-    let label;
-
-    if (due < currentDate) {
-      label = "Deadline passed";
-    } else if (weeks === 0) {
-      label = "This Week";
-    } else if (weeks === 1) {
-      label = "Next Week";
-    } else {
-      label = `In ${weeks} Weeks`;
-    }
+    const label = weeks === 1
+      ? "Next Week"
+      : `In ${weeks} Weeks`;
 
     calendar.innerHTML += `
-      <article class="task ${index === 0 ? 'featured' : ''}">
+      <article class="task">
         <div class="task-header"
-             style="background:${colors[index]}">
+             style="background:${colors[index + 1]}">
           ${label}
         </div>
 
@@ -296,10 +421,18 @@ function renderCalendar() {
     `;
   });
 
-  if (upcoming.length === 0) {
-    calendar.textContent = "No upcoming tasks.";
+  // RECURRING JOURNAL REMINDER
+
+  if (weekStart <= new Date("2027-02-28T00:00:00Z")) {
+    calendar.innerHTML += `
+      <div class="journal-reminder">
+        Research Journals are due every Sunday
+        through Week 7 (February 28).
+      </div>
+    `;
   }
 }
+
 
 function changeWeek(amount) {
   currentDate.setUTCDate(
@@ -314,7 +447,7 @@ function resetWeek() {
 }
 
 function preview() {
-  currentDate = new Date("2027-01-25T00:00:00Z");
+  currentDate = new Date("2027-01-11T00:00:00Z");
   renderCalendar();
 }
 
