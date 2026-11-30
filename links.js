@@ -2,7 +2,7 @@
 const sectionLinks = {
 
   "1": {
-    resources: "",
+    resources: "https://webcourses.ucf.edu/courses/1533116/modules",
     artifact: "",
     citi: "",
     interviews: "",
