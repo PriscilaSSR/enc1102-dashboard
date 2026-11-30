@@ -597,6 +597,18 @@ body {
     font-size: 30px;
   }
 }
+  /* TASK POINTS */
+
+.task-points {
+  display: inline-block;
+  margin: 4px 0 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f3f5;
+  color: #333;
+  font-size: 13px;
+  font-weight: bold;
+}
 </style>
 </head>
 
@@ -659,34 +671,38 @@ const tasks = [
     title: "Artifact Check-in",
     due: "2027-01-31",
     description: "Bring your proposed artifact to office hours or show it to me after class.",
+    points: 1.6,
     url: activeLinks.artifact
   },
   {
     title: "CITI Training",
     due: "2027-02-07",
     description: "Complete the required CITI training before conducting interviews.",
+    points: 1.6,
     url: activeLinks.citi
   },
   {
     title: "Interview Scheduling",
     due: "2027-02-14",
     description: "Contact two adults who know your chosen artifact and can speak about it from experience.",
+    points: 1.6,
     url: activeLinks.interviews
   },
   {
     title: "Recording & Transcription",
     due: "2027-02-21",
     description: "Test the tools you will use to record and transcribe your interviews.",
+    points: 1.6,
     url: activeLinks.recording
   },
   {
     title: "Literature Review — 1st Attempt",
     due: "2027-03-07",
     description: "Submit your first attempt at the Literature Review to receive feedback.",
+    points: 15,
     url: activeLinks.literatureReview
   }
 ];
-
 
 const journalDates = [
   "2027-01-17",
@@ -704,10 +720,10 @@ journalDates.forEach((date, index) => {
     due: date,
     description: "Complete and submit this week's Research Journal.",
     category: "journal",
+    points: 1.2,
     url: activeLinks[`journal${index + 1}`]
   });
 });
-
 
 
 const colors = [
@@ -968,7 +984,8 @@ function renderCalendar() {
           : thisWeek.map(task => `
               <div class="weekly-task">
                 <h2>${assignmentTitle(task)}</h2>
-                <p>${task.description}</p>
+<div class="task-points">${task.points} pts</div>
+<p>${task.description}</p>
                 <div class="weekly-deadline">
                   Due: ${formatDate(
                     new Date(task.due + "T00:00:00Z")
@@ -1015,8 +1032,9 @@ calendar.innerHTML += renderReadings(currentDate);
           ${label}
         </div>
 
-        <div class="task-content">
+<div class="task-content">
   <h2>${assignmentTitle(task)}</h2>
+  <div class="task-points">${task.points} pts</div>
   <p>${task.description}</p>
 </div>
 
