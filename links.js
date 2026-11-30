@@ -2,6 +2,10 @@
 const sectionLinks = {
 
   "1": {
+    readings: {
+  ekerdt: "",
+  whiteFarnham: ""
+},
     resources: "https://webcourses.ucf.edu/courses/1533116/modules",
     artifact: "",
     citi: "",
@@ -27,6 +31,10 @@ const sectionLinks = {
   },
 
   "2": {
+    readings: {
+  ekerdt: "",
+  whiteFarnham: ""
+},
     resources: "",
     artifact: "",
     citi: "",
