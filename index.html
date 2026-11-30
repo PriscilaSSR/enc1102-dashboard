@@ -354,6 +354,118 @@ body {
   }
 }
 
+/* UPCOMING SEMINAR READINGS */
+
+.readings-panel {
+  grid-column: 1 / -1;
+  border: 1px solid #254B70;
+}
+
+.readings-header {
+  background: #254B70;
+  color: white;
+  font-size: 20px;
+}
+
+.readings-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.reading-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px;
+  min-width: 0;
+}
+
+.reading-item + .reading-item {
+  border-left: 1px solid #ddd;
+}
+
+.reading-date {
+  background: #EDF2F7;
+  color: #254B70;
+  border-radius: 8px;
+  min-width: 60px;
+  padding: 10px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.reading-date span {
+  display: block;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.reading-date strong {
+  display: block;
+  font-size: 30px;
+  margin: 4px 0;
+}
+
+.reading-information {
+  min-width: 0;
+}
+
+.reading-information h3 {
+  font-size: 17px;
+  line-height: 1.45;
+  margin: 0 0 8px;
+}
+
+.reading-information p {
+  color: #666;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.pdf-link {
+  color: #145DA0;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.reading-reminder {
+  background: #EDF2F7;
+  color: #254B70;
+  padding: 12px 18px;
+  font-size: 14px;
+}
+
+/* RESPONSIVE READINGS */
+
+@media (max-width: 700px) {
+
+  .readings-list {
+    grid-template-columns: 1fr;
+  }
+
+  .reading-item {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .reading-item + .reading-item {
+    border-left: none;
+    border-top: 1px solid #ddd;
+  }
+
+  .reading-information h3 {
+    font-size: 16px;
+  }
+
+  .reading-date {
+    min-width: 50px;
+    padding: 8px;
+  }
+
+}
+
 </style>
 </head>
 
@@ -386,6 +498,7 @@ body {
 <div class="calendar" id="calendar"></div>
 
 <script src="links.js"></script>
+<script src="readings.js"></script>
 
 <script>
 
@@ -519,6 +632,106 @@ function assignmentTitle(task) {
 }
 
 
+function renderReadings(referenceDate) {
+
+  const upcomingReadings = readings
+    .filter(reading =>
+      new Date(reading.date + "T00:00:00Z")
+      >= referenceDate
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 2);
+
+  if (upcomingReadings.length === 0) {
+    return "";
+  }
+
+  return `
+    <article class="task readings-panel">
+
+      <div class="task-header readings-header">
+        Upcoming Seminar Readings
+      </div>
+
+      <div class="readings-list">
+
+        ${upcomingReadings.map(reading => {
+
+          const date = new Date(
+            reading.date + "T00:00:00Z"
+          );
+
+          const url =
+            activeLinks.readings?.[reading.id];
+
+          const month = date.toLocaleDateString(
+            "en-US", {
+              month: "short",
+              timeZone: "UTC"
+            }
+          );
+
+          const weekday = date.toLocaleDateString(
+            "en-US", {
+              weekday: "short",
+              timeZone: "UTC"
+            }
+          );
+
+          return `
+            <div class="reading-item">
+
+              <div class="reading-date">
+                <span>${month}</span>
+                <strong>${date.getUTCDate()}</strong>
+                <span>${weekday}</span>
+              </div>
+
+              <div class="reading-information">
+
+                <h3>
+                  ${url
+                    ? `<a class="assignment-link"
+                          href="${url}"
+                          target="_blank"
+                          rel="noopener noreferrer">
+                         ${reading.title} &#8599;
+                       </a>`
+                    : reading.title
+                  }
+                </h3>
+
+                <p>${reading.authors}</p>
+
+                ${url
+                  ? `<a class="pdf-link"
+                        href="${url}"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                       Read PDF &#8599;
+                     </a>`
+                  : ""
+                }
+
+              </div>
+
+            </div>
+          `;
+
+        }).join("")}
+
+      </div>
+
+      <div class="reading-reminder">
+        Complete each reading before its
+        scheduled seminar.
+      </div>
+
+    </article>
+  `;
+}
+
+
 function renderCalendar() {
   const calendar = document.getElementById("calendar");
 
@@ -582,6 +795,10 @@ function renderCalendar() {
     </article>
   `;
 
+  // UPCOMING SEMINAR READINGS
+
+calendar.innerHTML += renderReadings(currentDate);
+  
   // UPCOMING SECTION TITLE
 
   if (upcoming.length > 0) {
@@ -635,7 +852,6 @@ function renderCalendar() {
     `;
   }
 }
-
 
 function changeWeek(amount) {
   currentDate.setUTCDate(
