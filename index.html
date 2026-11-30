@@ -282,6 +282,42 @@ body {
   }
 }
 
+/* ASSIGNMENT LINKS */
+
+.assignment-link {
+  color: #145DA0;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  font-weight: bold;
+  transition: color 0.15s ease;
+}
+
+.assignment-link:hover {
+  color: #083A68;
+  text-decoration-thickness: 2px;
+}
+
+.assignment-link:focus-visible {
+  outline: 3px solid #145DA0;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.link-icon {
+  display: inline-block;
+  font-size: 0.65em;
+  margin-left: 4px;
+  vertical-align: super;
+}
+
+@media (max-width: 500px) {
+  .assignment-link {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
 </style>
 </head>
 
@@ -300,53 +336,82 @@ body {
 <div class="calendar" id="calendar"></div>
 
 <script>
+
 const tasks = [
   {
     title: "Artifact Check-in",
     due: "2027-01-31",
-    description: "Bring your proposed artifact to office hours or show it to me after class."
+    description: "Bring your proposed artifact to office hours or show it to me after class.",
+    url: ""
   },
   {
     title: "CITI Training",
     due: "2027-02-07",
-    description: "Complete the required CITI training before conducting interviews."
+    description: "Complete the required CITI training before conducting interviews.",
+    url: ""
   },
   {
     title: "Interview Scheduling",
     due: "2027-02-14",
-    description: "Contact two adults who know your chosen artifact and can speak about it from experience."
+    description: "Contact two adults who know your chosen artifact and can speak about it from experience.",
+    url: ""
   },
   {
     title: "Recording & Transcription",
     due: "2027-02-21",
-    description: "Test the tools you will use to record and transcribe your interviews."
+    description: "Test the tools you will use to record and transcribe your interviews.",
+    url: ""
   },
   {
-    title: "Literature Review",
+    title: "Literature Review — 1st Attempt",
     due: "2027-03-07",
-    description: "Submit your first attempt at the Literature Review to receive feedback."
+    description: "Submit your first attempt at the Literature Review to receive feedback.",
+    url: ""
   }
-  
 ];
 
-const journalDates = [
-  "2027-01-17",
-  "2027-01-24",
-  "2027-01-31",
-  "2027-02-07",
-  "2027-02-14",
-  "2027-02-21",
-  "2027-02-28"
+
+const journals = [
+  {
+    due: "2027-01-17",
+    url: ""
+  },
+  {
+    due: "2027-01-24",
+    url: ""
+  },
+  {
+    due: "2027-01-31",
+    url: ""
+  },
+  {
+    due: "2027-02-07",
+    url: ""
+  },
+  {
+    due: "2027-02-14",
+    url: ""
+  },
+  {
+    due: "2027-02-21",
+    url: ""
+  },
+  {
+    due: "2027-02-28",
+    url: ""
+  }
 ];
 
-journalDates.forEach((date, index) => {
+journals.forEach((journal, index) => {
   tasks.push({
     title: `Research Journal — Entry ${index + 1}`,
-    due: date,
+    due: journal.due,
     description: "Complete and submit this week's Research Journal.",
-    category: "journal"
+    category: "journal",
+    url: journal.url
   });
 });
+
 
 const colors = [
   "#C62828",
@@ -388,6 +453,23 @@ function formatDate(date) {
     day: "numeric",
     timeZone: "UTC"
   });
+}
+
+
+function assignmentTitle(task) {
+  if (!task.url) {
+    return task.title;
+  }
+
+  return `
+    <a class="assignment-link"
+       href="${task.url}"
+       target="_blank"
+       rel="noopener noreferrer">
+      ${task.title}
+      <span class="link-icon" aria-hidden="true">&#8599;</span>
+    </a>
+  `;
 }
 
 
@@ -440,7 +522,7 @@ function renderCalendar() {
           ? "<p>No assignments due this week.</p>"
           : thisWeek.map(task => `
               <div class="weekly-task">
-                <h2>${task.title}</h2>
+                <h2>${assignmentTitle(task)}</h2>
                 <p>${task.description}</p>
                 <div class="weekly-deadline">
                   Due: ${formatDate(
