@@ -207,6 +207,81 @@ button:hover {
   font-size: 14px;
 }
 
+/* MOBILE SCROLLING FIX */
+
+html, body {
+  width: 100%;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body {
+  padding-bottom: 40px;
+}
+
+.calendar {
+  min-width: 0;
+}
+
+.task {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 500px) {
+
+  body {
+    padding: 12px;
+    padding-bottom: 40px;
+  }
+
+  .calendar {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .featured .task-content {
+    padding: 16px;
+  }
+
+  .featured .task-header {
+    font-size: 20px;
+    padding: 14px 16px;
+  }
+
+  .featured .weekly-task h2 {
+    font-size: 21px;
+  }
+
+  .featured .task-content p {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .task-header {
+    font-size: 16px;
+    padding: 10px 14px;
+  }
+
+  .task-content {
+    padding: 14px;
+  }
+
+  .task-content p {
+    margin-bottom: 0;
+  }
+
+  .controls {
+    gap: 6px;
+  }
+
+  button {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+}
+
 </style>
 </head>
 
