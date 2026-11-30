@@ -181,7 +181,7 @@ function renderCalendar() {
     }
 
     calendar.innerHTML += `
-      <article class="task">
+      <article class="task ${index === 0 ? 'featured' : ''}">
         <div class="task-header"
              style="background:${colors[index]}">
           ${label}
