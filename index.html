@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENC1102 — To-Do Calendar</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    background: #ffffff;
+    color: #222;
+    margin: 0;
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 30px;
+    margin-bottom: 5px;
+  }
+
+  #today {
+    color: #666;
+    margin-bottom: 25px;
+  }
+
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+  }
+
+  .task {
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .task-header {
+    color: white;
+    padding: 15px;
+    font-weight: bold;
+    font-size: 20px;
+  }
+
+  .task-content {
+    padding: 15px;
+    flex: 1;
+  }
+
+  .task-content h2 {
+    font-size: 19px;
+    margin-top: 0;
+  }
+
+  .task-content p {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .deadline {
+    padding: 15px;
+    font-weight: bold;
+    background: #f5f5f5;
+    font-size: 14px;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 25px;
+  }
+
+  button {
+    background: #222;
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    padding: 10px 15px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #555;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>To-Do Calendar</h1>
+<div id="today"></div>
+
+<div class="controls">
+  <button onclick="changeWeek(-1)">Previous Week</button>
+  <button onclick="resetWeek()">Today</button>
+  <button onclick="changeWeek(1)">Next Week</button>
+  <button onclick="preview()">Preview Spring 2027</button>
+</div>
+
+<div class="calendar" id="calendar"></div>
+
+<script>
+const tasks = [
+  {
+    title: "Artifact Check-in",
+    due: "2027-01-31",
+    description: "Bring your proposed artifact to office hours or show it to me after class."
+  },
+  {
+    title: "CITI Training",
+    due: "2027-02-07",
+    description: "Complete the required CITI training before conducting interviews."
+  },
+  {
+    title: "Interview Scheduling",
+    due: "2027-02-14",
+    description: "Contact two adults who know your chosen artifact and can speak about it from experience."
+  },
+  {
+    title: "Recording & Transcription",
+    due: "2027-02-21",
+    description: "Test the tools you will use to record and transcribe your interviews."
+  },
+  {
+    title: "Literature Review",
+    due: "2027-03-07",
+    description: "Submit your first attempt at the Literature Review to receive feedback."
+  }
+];
+
+const colors = [
+  "#C62828",
+  "#C65F00",
+  "#147BA3",
+  "#7545C4",
+  "#438515"
+];
+
+function getToday() {
+  const date = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+
+  const parts = Object.fromEntries(
+    date.map(p => [p.type, p.value])
+  );
+
+  return new Date(
+    `${parts.year}-${parts.month}-${parts.day}T00:00:00Z`
+  );
+}
+
+let currentDate = getToday();
+
+function startOfWeek(date) {
+  const result = new Date(date);
+  const day = result.getUTCDay();
+  result.setUTCDate(result.getUTCDate() - (day + 6) % 7);
+  return result;
+}
+
+function formatDate(date) {
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC"
+  });
+}
+
+function renderCalendar() {
+  const calendar = document.getElementById("calendar");
+
+  document.getElementById("today").textContent =
+    "Week of " + formatDate(startOfWeek(currentDate));
+
+  calendar.innerHTML = "";
+
+  const upcoming = tasks
+    .filter(task => new Date(task.due + "T00:00:00Z") >= startOfWeek(currentDate))
+    .sort((a, b) => a.due.localeCompare(b.due))
+    .slice(0, 5);
+
+  upcoming.forEach((task, index) => {
+    const due = new Date(task.due + "T00:00:00Z");
+
+    const weeks = Math.round(
+      (startOfWeek(due) - startOfWeek(currentDate))
+      / 604800000
+    );
+
+    let label;
+
+    if (due < currentDate) {
+      label = "Deadline passed";
+    } else if (weeks === 0) {
+      label = "This Week";
+    } else if (weeks === 1) {
+      label = "Next Week";
+    } else {
+      label = `In ${weeks} Weeks`;
+    }
+
+    calendar.innerHTML += `
+      <article class="task">
+        <div class="task-header"
+             style="background:${colors[index]}">
+          ${label}
+        </div>
+
+        <div class="task-content">
+          <h2>${task.title}</h2>
+          <p>${task.description}</p>
+        </div>
+
+        <div class="deadline">
+          Due: ${formatDate(due)}
+        </div>
+      </article>
+    `;
+  });
+
+  if (upcoming.length === 0) {
+    calendar.textContent = "No upcoming tasks.";
+  }
+}
+
+function changeWeek(amount) {
+  currentDate.setUTCDate(
+    currentDate.getUTCDate() + amount * 7
+  );
+  renderCalendar();
+}
+
+function resetWeek() {
+  currentDate = getToday();
+  renderCalendar();
+}
+
+function preview() {
+  currentDate = new Date("2027-01-25T00:00:00Z");
+  renderCalendar();
+}
+
+renderCalendar();
+</script>
+
+</body>
+</html>
