@@ -613,9 +613,9 @@ function renderCalendar() {
         </div>
 
         <div class="task-content">
-          <h2>${task.title}</h2>
-          <p>${task.description}</p>
-        </div>
+  <h2>${assignmentTitle(task)}</h2>
+  <p>${task.description}</p>
+</div>
 
         <div class="deadline">
           Due: ${formatDate(due)}
