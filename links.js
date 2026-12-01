@@ -4,7 +4,16 @@ const sectionLinks = {
   "1": {
     readings: {
   ekerdt: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
-  whiteFarnham: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list"
+  whiteFarnham: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Byrom: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Marcoux: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Rose: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Harper: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Oswald: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Beata: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Jacobsen: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Serafinelli: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Nicholls: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list"
 },
     resources: "https://webcourses.ucf.edu/courses/1533116/modules",
     syllabus: "https://webcourses.ucf.edu/courses/1533116/external_tools/374802",
@@ -36,7 +45,16 @@ const sectionLinks = {
   "2": {
     readings: {
   ekerdt: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
-  whiteFarnham: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list"
+  whiteFarnham: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Byrom: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Marcoux: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Rose: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Harper: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Oswald: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Beata: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Jacobsen: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Serafinelli: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list",
+  Nicholls: "https://webcourses.ucf.edu/courses/1533116/pages/seminar-articles-list"
 },
     resources: "",
     syllabus: "",
