@@ -10,5 +10,11 @@ const readings = [
     title: "Rhetorical Recipes: Women's Literacies In and Out of the Kitchen",
     authors: "White-Farnham (2012)",
     date: "2027-01-25"
-  }
+  },
+  {
+    id: "Byrom",
+    title: "Post-holiday memory work: Everyday encounters with fridge magnets",
+    authors: "John Byrom, Duncan Light, Dominic Medway, Cathy Parker, Sebastian Zenker (2006)",
+    date: "2027-02-01"
+  },
 ];
