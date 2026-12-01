@@ -20,12 +20,6 @@ const readings = [
   {
     id: "Marcoux",
     title: "Souvenirs to Forget",
-    authors: "Jean-Sébastien Marcoux (2006)",
-    date: "2027-02-03"
-  },
-  {
-    id: "Marcoux",
-    title: "Souvenirs to Forget",
     authors: "Jean-Sébastien Marcoux (2017)",
     date: "2027-02-03"
   },
@@ -46,12 +40,6 @@ const readings = [
     title: "Memes, Youth and Memory Institutions",
     authors: "Emily C. Oswald, Line Esborg, and Palmyre Pierroux (2022)",
     date: "2027-02-15"
-  },
-  {
-    id: "Beata",
-    title: "Keeping Memories Alive: A Decennial Study of Social Media Reminiscing, Memories, and Nostalgia",
-    authors: "Beata Jungselius and Alexandra Weilenmann (2022)",
-    date: "2027-02-17"
   },
   {
     id: "Beata",
