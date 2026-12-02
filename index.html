@@ -1043,28 +1043,28 @@ const tasks = [
     title: "Artifact Check-in",
     due: "2027-01-31",
     description: "Bring your proposed artifact to office hours or show it to me after class.",
-    points: 1.6,
+    points: 2,
     url: activeLinks.artifact
   },
   {
     title: "CITI Training",
     due: "2027-02-07",
     description: "Complete the required CITI training before conducting interviews.",
-    points: 1.6,
+    points: 2,
     url: activeLinks.citi
   },
   {
     title: "Interview Scheduling",
     due: "2027-02-14",
     description: "Contact two adults who know your chosen artifact and can speak about it from experience.",
-    points: 1.6,
+    points: 2,
     url: activeLinks.interviews
   },
   {
     title: "Recording & Transcription",
     due: "2027-02-21",
     description: "Test the tools you will use to record and transcribe your interviews.",
-    points: 1.6,
+    points: 2,
     url: activeLinks.recording
   },
   {
@@ -1078,8 +1078,15 @@ const tasks = [
     title: "Consent Form Submission Check-in",
     due: "2027-03-28",
     description: "Submit two completed and signed authorization forms, one for each adult you will interview.",
-    points: 1.6,
+    points: 2,
     url: activeLinks.consentForm
+  },
+  {
+    title: "Literature Review — Final Attempt",
+    due: "2027-03-15",
+    description: "Submit your final revised attempt at the Literature Review to receive your final grade.",
+    points: 15,
+    url: activeLinks.literatureReview
   }
 ];
 
@@ -1099,7 +1106,7 @@ journalDates.forEach((date, index) => {
     due: date,
     description: "Complete and submit this week's Research Journal.",
     category: "journal",
-    points: 1.2,
+    points: 1,
     url: activeLinks[`journal${index + 1}`]
   });
 });
