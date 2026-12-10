@@ -1028,159 +1028,29 @@ configureLink(
 
 const gradeCategories = [
   { label: "Research Journals", points: 10, color: "#C62828" },
-  { label: "Seminar Presentation", points: 15, color: "#147BA3" },
-  { label: "Seminar Workshops Presence", points: 5, color: "#00897B" },
-  { label: "Literature Review", points: 15, color: "#7545C4" },
+  { label: "Exploration Activities", points: 10, color: "#147BA3" },
+  { label: "Peer Reviews", points: 10, color: "#00897B" },
+  { label: "Literature Review", points: 20, color: "#7545C4" },
   { label: "Research Paper", points: 20, color: "#438515" },
-  { label: "ePortfolio", points: 20, color: "#C65F00" },
-  { label: "Final Exam", points: 5, color: "#546E7A" },
-  { label: "Check-ins", points: 10, color: "#D4A017" }
+  { label: "ePortfolio", points: 10, color: "#C65F00" },
+  { label: "Check-ins", points: 20, color: "#D4A017" }
 ];
 
   
-const tasks = [
-  {
-    title: "Artifact Check-in",
-    due: "2027-01-31",
-    description: "Bring your proposed artifact to office hours or show it to me after class.",
-    points: 2,
-    url: activeLinks.artifact
-  },
-  {
-    title: "CITI Training",
-    due: "2027-02-07",
-    description: "Complete the required CITI training before conducting interviews.",
-    points: 2,
-    url: activeLinks.citi
-  },
-  {
-    title: "Interview Scheduling",
-    due: "2027-02-14",
-    description: "Contact two adults who know your chosen artifact and can speak about it from experience.",
-    points: 2,
-    url: activeLinks.interviews
-  },
-  {
-    title: "Recording & Transcription",
-    due: "2027-02-21",
-    description: "Test the tools you will use to record and transcribe your interviews.",
-    points: 2,
-    url: activeLinks.recording
-  },
-  {
-    title: "Literature Review — 1st Attempt",
-    due: "2027-03-07",
-    description: "Submit your first attempt at the Literature Review to receive feedback.",
-    points: 15,
-    url: activeLinks.literatureReview
-  },
-  {
-    title: "Consent Form Submission Check-in",
-    due: "2027-03-28",
-    description: "Submit two completed and signed authorization forms, one for each adult you will interview.",
-    points: 2,
-    url: activeLinks.consentForm
-  },
-  {
-    title: "Literature Review — Final Attempt",
-    due: "2027-03-15",
-    description: "Submit your final revised attempt at the Literature Review to receive your final grade.",
-    points: 15,
-    url: activeLinks.literatureReview
-  },
-  {
-    title: "Research Paper — 1st Attempt",
-    due: "2027-04-01",
-    description: "Submit your first attempt at the complete Research Paper to receive feedback.",
-    points: 20,
-    url: activeLinks.ResearchPaperFirst
-  },
-  {
-    title: "Research Paper — Final Attempt",
-    due: "2027-04-18",
-    description: "Submit your final revised attempt at the complete Research Paper to receive your final grade.",
-    points: 20,
-    url: activeLinks.ResearchPaperFinal
-  },
-  {
-    title: "ePortfolio",
-    due: "2027-04-26",
-    description: "Submit ePortfolio with the 6 outcomes pages with 2 artifacts per page",
-    points: 20,
-    url: activeLinks.ePortfolio
-  },
-  {
-    title: "Final Exam",
-    due: "2027-05-04",
-    description: "Come to your final exam session and present your research paper in 5 min max to the class",
-    points: 5,
-    url: activeLinks.FinalExam
-  }
-];
+// ASSIGNMENTS
+// Everything on this calendar comes from Canvas: canvas-assignments.js is
+// rebuilt every morning from each section's course feed. To change an
+// assignment, change it in Canvas. To keep one off this page, remove its
+// due date in Canvas. Titles containing "journal" count as Research
+// Journals, so they stay out of Upcoming Research Milestones.
 
-const journalDates = [
-  "2027-01-17",
-  "2027-01-24",
-  "2027-01-31",
-  "2027-02-07",
-  "2027-02-14",
-  "2027-02-21",
-  "2027-02-28"
-];
-
-journalDates.forEach((date, index) => {
-  tasks.push({
-    title: `Research Journal — Entry ${index + 1}`,
-    due: date,
-    description: "Complete and submit this week's Research Journal.",
-    category: "journal",
-    points: 1,
-    url: activeLinks[`journal${index + 1}`]
-  });
-});
-
-
-// CANVAS ASSIGNMENTS
-// canvas-assignments.js is rebuilt from each section's Canvas course feed.
-// Canvas decides the due dates. A task above whose title matches a Canvas
-// assignment keeps its own description, points and link (Canvas link if
-// none). Canvas assignments with no match are added with the opening of
-// their Canvas description. A title that doesn't match shows up twice,
-// so mismatches are easy to spot.
-
-const canvasTasks =
+const tasks = (
   (typeof canvasAssignments !== "undefined" &&
-   canvasAssignments[section]) || [];
-
-function titleKey(title) {
-  return String(title)
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}&]+/gu, " ")
-    .trim();
-}
-
-canvasTasks.forEach(item => {
-  const match = tasks.find(task =>
-    titleKey(task.title) === titleKey(item.title)
-  );
-
-  if (match) {
-    match.due = item.due;
-    match.url = match.url || item.url;
-  } else {
-    tasks.push({
-      title: item.title,
-      due: item.due,
-      description: item.description,
-      category: /journal/i.test(item.title) ? "journal" : undefined,
-      url: item.url
-    });
-  }
-});
+   canvasAssignments[section]) || []
+).map(item => ({
+  ...item,
+  category: /journal/i.test(item.title) ? "journal" : undefined
+}));
 
 
 const colors = [
@@ -1449,7 +1319,7 @@ function renderCalendar() {
               <div class="weekly-task">
                 <h2>${assignmentTitle(task)}</h2>
                 ${pointsBadge(task)}
-                <p>${task.description}</p>
+                ${task.description ? `<p>${task.description}</p>` : ""}
                 <div class="weekly-deadline">
                   Due: ${formatDate(
                     new Date(task.due + "T00:00:00Z")
@@ -1499,7 +1369,7 @@ calendar.innerHTML += renderReadings(currentDate);
 <div class="task-content">
   <h2>${assignmentTitle(task)}</h2>
   ${pointsBadge(task)}
-  <p>${task.description}</p>
+  ${task.description ? `<p>${task.description}</p>` : ""}
 </div>
 
         <div class="deadline">
@@ -1510,14 +1380,28 @@ calendar.innerHTML += renderReadings(currentDate);
   });
 
   // RECURRING JOURNAL REMINDER
+  // Day and end date come from the last journal in Canvas.
 
-  if (weekStart <= new Date("2027-02-28T00:00:00Z")) {
-    calendar.innerHTML += `
-      <div class="journal-reminder">
-        Research Journals are due every Sunday
-        through Week 7 (February 28).
-      </div>
-    `;
+  const journals = sorted.filter(task => task.category === "journal");
+
+  if (journals.length > 0) {
+    const lastJournal = new Date(
+      journals[journals.length - 1].due + "T00:00:00Z"
+    );
+
+    if (weekStart <= lastJournal) {
+      const weekday = lastJournal.toLocaleDateString("en-US", {
+        weekday: "long",
+        timeZone: "UTC"
+      });
+
+      calendar.innerHTML += `
+        <div class="journal-reminder">
+          Research Journals are due every ${weekday}
+          through ${formatDate(lastJournal)}.
+        </div>
+      `;
+    }
   }
 }
 
@@ -1533,8 +1417,16 @@ function resetWeek() {
   renderCalendar();
 }
 
+// Jumps to the week of the first assignment in Canvas.
 function preview() {
-  currentDate = new Date("2027-01-11T00:00:00Z");
+  const first = [...tasks].sort(
+    (a, b) => a.due.localeCompare(b.due)
+  )[0];
+
+  currentDate = first
+    ? new Date(first.due + "T00:00:00Z")
+    : getToday();
+
   renderCalendar();
 }
 
