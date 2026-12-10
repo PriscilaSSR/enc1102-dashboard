@@ -1,0 +1,52 @@
+# Pulls the latest assignments from Canvas and publishes the site.
+# Runs every morning, whenever you change a file, and on demand
+# (Actions tab -> "Publish calendar" -> Run workflow).
+#
+# Needs: Settings -> Pages -> Source set to "GitHub Actions", and
+# (once your course feeds work) a repository secret named CANVAS_FEEDS.
+
+name: Publish calendar
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 9 * * *"   # about 4-5 a.m. Orlando time, every day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # If a feed fails, the run stops here and the site stays as it was.
+      - name: Pull assignments from Canvas
+        run: node scripts/fetch-canvas.mjs
+        env:
+          CANVAS_FEEDS: ${{ secrets.CANVAS_FEEDS }}
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
