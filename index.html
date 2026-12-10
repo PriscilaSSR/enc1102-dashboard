@@ -358,7 +358,7 @@ body {
   }
 }
 
-/* UPCOMING SEMINAR READINGS */
+/* UPCOMING READINGS */
 
 .readings-panel {
   grid-column: 1 / -1;
@@ -1138,7 +1138,7 @@ function renderReadings(referenceDate) {
     <article class="task readings-panel">
 
       <div class="task-header readings-header">
-        Upcoming Seminar Readings
+        Upcoming Readings
       </div>
 
       <div class="readings-list">
@@ -1212,7 +1212,7 @@ function renderReadings(referenceDate) {
 
       <div class="reading-reminder">
         Complete each reading before its
-        scheduled seminar.
+        scheduled assignments.
       </div>
 
     </article>
@@ -1332,7 +1332,7 @@ function renderCalendar() {
     </article>
   `;
 
-  // UPCOMING SEMINAR READINGS
+  // UPCOMING READINGS
 
 calendar.innerHTML += renderReadings(currentDate);
   
@@ -1341,7 +1341,7 @@ calendar.innerHTML += renderReadings(currentDate);
   if (upcoming.length > 0) {
     calendar.innerHTML += `
       <h2 class="section-heading">
-        Upcoming Research Milestones
+        Upcoming Assigments
       </h2>
     `;
   }
