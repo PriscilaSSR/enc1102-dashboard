@@ -119,20 +119,31 @@ function toDueDate(value) {
 }
 
 // "Research Journal 1 [ENC1102-27Spring 0012]" -> "Research Journal 1"
-function toTitle(summary) {
-  return unescapeText(summary || "")
+// Discussion checkpoints arrive as "<title> Reply to Topic" and
+// "<title> Required Replies (2)"; a dash sets the checkpoint apart.
+function toTitle(summary, isCheckpoint) {
+  const title = unescapeText(summary || "")
     .replace(/\s*\[[^\]]*\]\s*$/, "")
     .trim();
+
+  if (!isCheckpoint) return title;
+
+  return title.replace(
+    /\s+(Reply to Topic|Required Replies(?:\s*\(\d+\))?)$/i,
+    " — $1"
+  );
 }
 
-// The feed links to the Canvas calendar; rebuild a direct assignment link.
-function toAssignmentLink(feedUrl, assignmentId) {
+// The feed links to the Canvas calendar. For regular assignments, rebuild
+// a direct assignment link; anything else keeps Canvas's own link.
+function toLink(feedUrl) {
   try {
     const url = new URL(feedUrl);
     const course = url.searchParams.get("include_contexts")?.match(/^course_(\d+)$/);
+    const assignment = url.hash.match(/^#assignment_(\d+)$/);
 
-    if (course) {
-      return `${url.origin}/courses/${course[1]}/assignments/${assignmentId}`;
+    if (course && assignment) {
+      return `${url.origin}/courses/${course[1]}/assignments/${assignment[1]}`;
     }
 
     return url.href;
@@ -167,23 +178,29 @@ function escapeHtml(text) {
 
 // ONE FEED -> LIST OF ASSIGNMENTS
 
+// Keeps assignments (event-assignment-NNN) and discussion checkpoints
+// (event-sub-assignment-NNN, one per due date). Skips calendar events
+// and per-student overrides.
 function toAssignments(ics) {
   const seen = new Set();
+  const counts = { assignments: 0, checkpoints: 0 };
 
-  return parseEvents(ics)
+  const items = parseEvents(ics)
     .map(event => {
-      // Assignments only: skips calendar events and per-student overrides.
-      const id = (event.UID || "").match(/^event-assignment-(\d+)$/)?.[1];
+      const uid = (event.UID || "").match(/^event-(assignment|sub-assignment)-(\d+)$/);
       const due = toDueDate(event.DTSTART);
 
-      if (!id || !due || seen.has(id)) return null;
-      seen.add(id);
+      if (!uid || !due || seen.has(uid[0])) return null;
+      seen.add(uid[0]);
 
-      const link = event.URL ? toAssignmentLink(unescapeText(event.URL), id) : null;
+      const isCheckpoint = uid[1] === "sub-assignment";
+      counts[isCheckpoint ? "checkpoints" : "assignments"] += 1;
+
+      const link = event.URL ? toLink(unescapeText(event.URL)) : null;
 
       return {
-        id,
-        title: escapeHtml(toTitle(event.SUMMARY)),
+        id: uid[2],
+        title: escapeHtml(toTitle(event.SUMMARY, isCheckpoint)),
         due,
         description: escapeHtml(toExcerpt(event.DESCRIPTION)),
         ...(link ? { url: link } : {})
@@ -191,6 +208,8 @@ function toAssignments(ics) {
     })
     .filter(Boolean)
     .sort((a, b) => a.due.localeCompare(b.due) || a.title.localeCompare(b.title));
+
+  return { items, counts };
 }
 
 async function fetchFeed(url) {
@@ -226,8 +245,12 @@ if (sections.length === 0) {
 for (const section of sections) {
   // Section names only in the log: the feed URLs are private links.
   try {
-    result[section] = toAssignments(await fetchFeed(feeds[section]));
-    console.log(`Section ${section}: ${result[section].length} assignments`);
+    const { items, counts } = toAssignments(await fetchFeed(feeds[section]));
+    result[section] = items;
+    console.log(
+      `Section ${section}: ${counts.assignments} assignments, ` +
+      `${counts.checkpoints} discussion checkpoints`
+    );
   } catch (error) {
     failed.push(section);
     console.error(`Section ${section}: could not read the feed (${error.message})`);
