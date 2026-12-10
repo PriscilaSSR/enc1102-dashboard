@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENC1102 — To-Do Calendar</title>
+
+<style>
+
+
+/* GENERAL STYLING */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+  color: #222;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  font-size: 30px;
+  margin-bottom: 5px;
+}
+
+#today {
+  color: #666;
+  margin-bottom: 25px;
+}
+
+/* CALENDAR GRID */
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+/* STANDARD TASK CARDS */
+
+.task {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.task-header {
+  color: white;
+  padding: 15px;
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.task-content {
+  padding: 15px;
+  flex: 1;
+}
+
+.task-content h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+
+.task-content p {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.deadline {
+  padding: 15px;
+  font-weight: bold;
+  background: #f5f5f5;
+  font-size: 14px;
+}
+
+/* FEATURED TASK CARD */
+
+.task.featured {
+  grid-column: 1 / -1;
+  border: 2px solid #C62828;
+}
+
+.featured .task-header {
+  font-size: 24px;
+  padding: 18px 24px;
+}
+
+.featured .task-content {
+  padding: 24px;
+}
+
+.featured .task-content h2 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.featured .task-content p {
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.featured .deadline {
+  font-size: 20px;
+  padding: 18px 24px;
+  color: #C62828;
+  background: #FFF2F2;
+}
+
+/* NAVIGATION BUTTONS */
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+
+button {
+  background: #222;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  padding: 10px 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #555;
+}
+
+/* TABLET LAYOUT */
+
+@media (max-width: 1000px) {
+  .calendar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* MOBILE LAYOUT */
+
+@media (max-width: 500px) {
+  .calendar {
+    grid-template-columns: 1fr;
+  }
+
+  .featured .task-content h2 {
+    font-size: 26px;
+  }
+}
+
+/* WEEKLY TASKS */
+
+.weekly-task {
+  padding: 18px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.weekly-task:first-child {
+  padding-top: 0;
+}
+
+.weekly-task:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.featured .weekly-task h2 {
+  font-size: 24px;
+  margin: 0 0 8px;
+}
+
+.weekly-task p {
+  margin: 8px 0;
+}
+
+.weekly-deadline {
+  color: #C62828;
+  font-weight: bold;
+  font-size: 16px;
+  margin-top: 12px;
+}
+
+/* UPCOMING SECTION */
+
+.section-heading {
+  grid-column: 1 / -1;
+  font-size: 22px;
+  margin: 10px 0 0;
+}
+
+/* JOURNAL REMINDER */
+
+.journal-reminder {
+  grid-column: 1 / -1;
+  background: #f3f4f6;
+  border-radius: 8px;
+  padding: 15px;
+  color: #555;
+  font-size: 14px;
+}
+
+/* MOBILE SCROLLING FIX */
+
+html {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  width: 100%;
+  min-height: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+body {
+  padding-bottom: 40px;
+}
+
+.calendar {
+  min-width: 0;
+}
+
+.task {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 500px) {
+
+  body {
+    padding: 12px;
+    padding-bottom: 40px;
+  }
+
+  .calendar {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .featured .task-content {
+    padding: 16px;
+  }
+
+  .featured .task-header {
+    font-size: 20px;
+    padding: 14px 16px;
+  }
+
+  .featured .weekly-task h2 {
+    font-size: 21px;
+  }
+
+  .featured .task-content p {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .task-header {
+    font-size: 16px;
+    padding: 10px 14px;
+  }
+
+  .task-content {
+    padding: 14px;
+  }
+
+  .task-content p {
+    margin-bottom: 0;
+  }
+
+  .controls {
+    gap: 6px;
+  }
+
+  button {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+}
+
+/* ASSIGNMENT LINKS */
+
+.assignment-link {
+  color: #145DA0;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  font-weight: bold;
+  transition: color 0.15s ease;
+}
+
+.assignment-link:hover {
+  color: #083A68;
+  text-decoration-thickness: 2px;
+}
+
+.assignment-link:focus-visible {
+  outline: 3px solid #145DA0;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.link-icon {
+  display: inline-block;
+  font-size: 0.65em;
+  margin-left: 4px;
+  vertical-align: super;
+}
+
+@media (max-width: 500px) {
+  .assignment-link {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* CALENDAR HEADING AND RESOURCES */
+
+.calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.resources-button {
+  background: #FFC904;
+  color: #222;
+  padding: 12px 18px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.resources-button:hover {
+  background: #E5B500;
+}
+
+.resources-button[hidden] {
+  display: none;
+}
+
+@media (max-width: 500px) {
+  .calendar-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 12px;
+  }
+}
+
+/* UPCOMING SEMINAR READINGS */
+
+.readings-panel {
+  grid-column: 1 / -1;
+  border: 1px solid #254B70;
+}
+
+.readings-header {
+  background: #254B70;
+  color: white;
+  font-size: 20px;
+}
+
+.readings-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.reading-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px;
+  min-width: 0;
+}
+
+.reading-item + .reading-item {
+  border-left: 1px solid #ddd;
+}
+
+.reading-date {
+  background: #EDF2F7;
+  color: #254B70;
+  border-radius: 8px;
+  min-width: 60px;
+  padding: 10px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.reading-date span {
+  display: block;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.reading-date strong {
+  display: block;
+  font-size: 30px;
+  margin: 4px 0;
+}
+
+.reading-information {
+  min-width: 0;
+}
+
+.reading-information h3 {
+  font-size: 17px;
+  line-height: 1.45;
+  margin: 0 0 8px;
+}
+
+.reading-information p {
+  color: #666;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.pdf-link {
+  color: #145DA0;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.reading-reminder {
+  background: #EDF2F7;
+  color: #254B70;
+  padding: 12px 18px;
+  font-size: 14px;
+}
+
+/* RESPONSIVE READINGS */
+
+@media (max-width: 700px) {
+
+  .readings-list {
+    grid-template-columns: 1fr;
+  }
+
+  .reading-item {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .reading-item + .reading-item {
+    border-left: none;
+    border-top: 1px solid #ddd;
+  }
+
+  .reading-information h3 {
+    font-size: 16px;
+  }
+
+  .reading-date {
+    min-width: 50px;
+    padding: 8px;
+  }
+
+}
+/* GRADE SUMMARY */
+
+.grade-summary {
+  margin-bottom: 24px;
+}
+
+.grade-card {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.grade-card-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid #eee;
+  background: #f8f9fb;
+}
+
+.grade-card-header h2 {
+  margin: 0 0 4px;
+  font-size: 24px;
+}
+
+.grade-card-header p {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.grade-card-body {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 24px 20px;
+  flex-wrap: wrap;
+}
+
+.donut-wrapper {
+  flex: 0 0 220px;
+  display: flex;
+  justify-content: center;
+}
+
+.donut-chart {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.donut-hole {
+  position: absolute;
+  inset: 28px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.donut-hole strong {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.donut-hole span {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.3;
+  margin-top: 6px;
+}
+
+.grade-legend {
+  flex: 1 1 320px;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.legend-item {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.legend-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.legend-label {
+  font-weight: 600;
+}
+
+.legend-points {
+  color: #444;
+  font-weight: bold;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .grade-card-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .donut-wrapper {
+    flex: 0 0 auto;
+  }
+
+  .donut-chart {
+    width: 180px;
+    height: 180px;
+    margin: 0 auto;
+  }
+
+  .donut-hole {
+    inset: 22px;
+  }
+
+  .donut-hole strong {
+    font-size: 30px;
+  }
+}
+  /* TASK POINTS */
+
+.task-points {
+  display: inline-block;
+  margin: 4px 0 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f3f5;
+  color: #333;
+  font-size: 13px;
+  font-weight: bold;
+}
+  
+/* COURSE BANNER */
+
+.course-banner {
+  background: #222222;
+  color: #ffffff;
+  padding: 28px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.course-label {
+  color: #FFC904;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.course-banner h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+.course-banner p {
+  font-size: 16px;
+  color: #dddddd;
+  margin: 0;
+}
+
+
+/* QUICK NAVIGATION */
+
+.quick-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.quick-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+
+  background: #FFC904;
+  color: #222222;
+
+  padding: 18px 10px;
+  border-radius: 8px;
+
+  text-align: center;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: bold;
+
+  transition: background 0.15s ease;
+}
+
+.quick-link:hover {
+  background: #E5B500;
+  text-decoration: underline;
+}
+
+.quick-link:focus-visible {
+  outline: 3px solid #222222;
+  outline-offset: 3px;
+}
+
+.quick-link[hidden] {
+  display: none;
+}
+
+.nav-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+
+
+/* GRADE SUMMARY POSITION */
+
+.grade-summary {
+  margin-top: 28px;
+  margin-bottom: 28px;
+}
+
+
+/* NEED HELP SECTION */
+
+.help-panel {
+  border: 1px solid #dddddd;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 24px;
+  background: #f8f9fb;
+}
+
+.help-header {
+  background: #222222;
+  color: #ffffff;
+  padding: 16px 20px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.help-content {
+  padding: 22px;
+}
+
+.help-content h3 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+.help-content p {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+
+.contact-button {
+  display: inline-block;
+  background: #FFC904;
+  color: #222222;
+  padding: 12px 18px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.contact-button:hover {
+  background: #E5B500;
+}
+
+.contact-button[hidden] {
+  display: none;
+}
+
+
+/* MOBILE HOMEPAGE */
+
+@media (max-width: 500px) {
+
+  .course-banner {
+    padding: 20px;
+  }
+
+  .course-banner h1 {
+    font-size: 25px;
+  }
+
+  .course-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .quick-links {
+    gap: 6px;
+  }
+
+  .quick-link {
+    padding: 14px 5px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .nav-icon {
+    font-size: 23px;
+  }
+
+  .grade-legend {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .help-content {
+    padding: 16px;
+  }
+
+}
+  
+/* COMPACT MOBILE HOMEPAGE */
+
+@media (max-width: 500px) {
+
+  body {
+    padding: 10px;
+  }
+
+  .calendar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .featured,
+  .readings-panel,
+  .section-heading,
+  .journal-reminder {
+    grid-column: 1 / -1;
+  }
+
+  .task:not(.featured):not(.readings-panel) .task-content {
+    padding: 12px;
+  }
+
+  .task:not(.featured):not(.readings-panel) h2 {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .task:not(.featured):not(.readings-panel) p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .task-header {
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  .deadline {
+    font-size: 12px;
+    padding: 10px;
+  }
+
+  .course-banner {
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+
+  .quick-links {
+    margin-bottom: 18px;
+  }
+
+  .grade-summary {
+    margin-top: 18px;
+    margin-bottom: 18px;
+  }
+
+  .grade-card-body {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .grade-legend {
+    min-width: 0;
+  }
+
+  .legend-label,
+  .legend-points {
+    font-size: 13px;
+  }
+
+  .help-panel {
+    margin-top: 16px;
+  }
+
+}
+
+/* VERY NARROW SCREENS */
+
+@media (max-width: 350px) {
+
+  .calendar {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+</style>
+</head>
+
+<body>
+
+
+
+<header class="course-banner">
+  <div class="course-label">
+    ENC 1102 · SPRING 2027
+  </div>
+
+  <h1>Writing a Research Paper about Memory, Meaning &amp; Objects</h1>
+
+  <p>To-Do Calendar</p>
+</header>
+
+<nav class="quick-links" aria-label="Course navigation">
+
+  <a id="full-calendar-link"
+     class="quick-link"
+     target="_blank"
+     rel="noopener noreferrer">
+    <span class="nav-icon" aria-hidden="true">▦</span>
+    <span>Full Calendar &#8599;</span>
+  </a>
+
+  <a id="resources-link"
+     class="quick-link"
+     target="_blank"
+     rel="noopener noreferrer"
+     hidden>
+    <span class="nav-icon" aria-hidden="true">▤</span>
+    <span>Useful Resources &#8599;</span>
+  </a>
+
+  <a id="syllabus-link"
+     class="quick-link"
+     target="_blank"
+     rel="noopener noreferrer"
+     hidden>
+    <span class="nav-icon" aria-hidden="true">≡</span>
+    <span>Syllabus &#8599;</span>
+  </a>
+
+</nav>
+
+
+<div id="today"></div>
+<div class="controls">
+  <button onclick="changeWeek(-1)">Previous Week</button>
+  <button onclick="resetWeek()">Today</button>
+  <button onclick="changeWeek(1)">Next Week</button>
+  <button onclick="preview()">Preview Spring 2027</button>
+</div>
+
+<div class="calendar" id="calendar"></div>
+
+<section id="grade-summary"
+         class="grade-summary">
+</section>
+
+<section class="help-panel">
+
+  <div class="help-header">
+    Need Help?
+  </div>
+
+  <div class="help-content">
+
+    <h3>Office Hours</h3>
+
+    <p>
+      Monday &amp; Wednesday<br>
+      12:00–1:15 p.m.
+    </p>
+
+    <p>
+      Stop by during office hours to discuss
+      your research, assignments, feedback,
+      or questions about the course.
+    </p>
+
+    <a id="contact-link"
+       class="contact-button"
+       target="_blank"
+       rel="noopener noreferrer"
+       hidden>
+      Contact Your Instructor &#8599;
+    </a>
+
+  </div>
+
+</section>
+
+<script src="links.js"></script>
+<script src="readings.js"></script>
+<script src="canvas-assignments.js"></script>
+
+<script>
+
+const params = new URLSearchParams(window.location.search);
+
+const section = params.get("section");
+
+const activeLinks = sectionLinks[section] || {};
+
+
+// COURSE NAVIGATION
+
+function configureLink(id, url) {
+  const link = document.getElementById(id);
+
+  if (link && url) {
+    link.href = url;
+    link.hidden = false;
+  }
+}
+
+configureLink(
+  "full-calendar-link",
+  window.location.href
+);
+
+configureLink(
+  "resources-link",
+  activeLinks.resources
+);
+
+configureLink(
+  "syllabus-link",
+  activeLinks.syllabus
+);
+
+configureLink(
+  "contact-link",
+  activeLinks.contact
+);
+
+const gradeCategories = [
+  { label: "Research Journals", points: 10, color: "#C62828" },
+  { label: "Seminar Presentation", points: 15, color: "#147BA3" },
+  { label: "Seminar Workshops Presence", points: 5, color: "#00897B" },
+  { label: "Literature Review", points: 15, color: "#7545C4" },
+  { label: "Research Paper", points: 20, color: "#438515" },
+  { label: "ePortfolio", points: 20, color: "#C65F00" },
+  { label: "Final Exam", points: 5, color: "#546E7A" },
+  { label: "Check-ins", points: 10, color: "#D4A017" }
+];
+
+  
+const tasks = [
+  {
+    title: "Artifact Check-in",
+    due: "2027-01-31",
+    description: "Bring your proposed artifact to office hours or show it to me after class.",
+    points: 2,
+    url: activeLinks.artifact
+  },
+  {
+    title: "CITI Training",
+    due: "2027-02-07",
+    description: "Complete the required CITI training before conducting interviews.",
+    points: 2,
+    url: activeLinks.citi
+  },
+  {
+    title: "Interview Scheduling",
+    due: "2027-02-14",
+    description: "Contact two adults who know your chosen artifact and can speak about it from experience.",
+    points: 2,
+    url: activeLinks.interviews
+  },
+  {
+    title: "Recording & Transcription",
+    due: "2027-02-21",
+    description: "Test the tools you will use to record and transcribe your interviews.",
+    points: 2,
+    url: activeLinks.recording
+  },
+  {
+    title: "Literature Review — 1st Attempt",
+    due: "2027-03-07",
+    description: "Submit your first attempt at the Literature Review to receive feedback.",
+    points: 15,
+    url: activeLinks.literatureReview
+  },
+  {
+    title: "Consent Form Submission Check-in",
+    due: "2027-03-28",
+    description: "Submit two completed and signed authorization forms, one for each adult you will interview.",
+    points: 2,
+    url: activeLinks.consentForm
+  },
+  {
+    title: "Literature Review — Final Attempt",
+    due: "2027-03-15",
+    description: "Submit your final revised attempt at the Literature Review to receive your final grade.",
+    points: 15,
+    url: activeLinks.literatureReview
+  },
+  {
+    title: "Research Paper — 1st Attempt",
+    due: "2027-04-01",
+    description: "Submit your first attempt at the complete Research Paper to receive feedback.",
+    points: 20,
+    url: activeLinks.ResearchPaperFirst
+  },
+  {
+    title: "Research Paper — Final Attempt",
+    due: "2027-04-18",
+    description: "Submit your final revised attempt at the complete Research Paper to receive your final grade.",
+    points: 20,
+    url: activeLinks.ResearchPaperFinal
+  },
+  {
+    title: "ePortfolio",
+    due: "2027-04-26",
+    description: "Submit ePortfolio with the 6 outcomes pages with 2 artifacts per page",
+    points: 20,
+    url: activeLinks.ePortfolio
+  },
+  {
+    title: "Final Exam",
+    due: "2027-05-04",
+    description: "Come to your final exam session and present your research paper in 5 min max to the class",
+    points: 5,
+    url: activeLinks.FinalExam
+  }
+];
+
+const journalDates = [
+  "2027-01-17",
+  "2027-01-24",
+  "2027-01-31",
+  "2027-02-07",
+  "2027-02-14",
+  "2027-02-21",
+  "2027-02-28"
+];
+
+journalDates.forEach((date, index) => {
+  tasks.push({
+    title: `Research Journal — Entry ${index + 1}`,
+    due: date,
+    description: "Complete and submit this week's Research Journal.",
+    category: "journal",
+    points: 1,
+    url: activeLinks[`journal${index + 1}`]
+  });
+});
+
+
+// CANVAS ASSIGNMENTS
+// canvas-assignments.js is rebuilt from each section's Canvas course feed.
+// Canvas decides the due dates. A task above whose title matches a Canvas
+// assignment keeps its own description, points and link (Canvas link if
+// none). Canvas assignments with no match are added with the opening of
+// their Canvas description. A title that doesn't match shows up twice,
+// so mismatches are easy to spot.
+
+const canvasTasks =
+  (typeof canvasAssignments !== "undefined" &&
+   canvasAssignments[section]) || [];
+
+function titleKey(title) {
+  return String(title)
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}&]+/gu, " ")
+    .trim();
+}
+
+canvasTasks.forEach(item => {
+  const match = tasks.find(task =>
+    titleKey(task.title) === titleKey(item.title)
+  );
+
+  if (match) {
+    match.due = item.due;
+    match.url = match.url || item.url;
+  } else {
+    tasks.push({
+      title: item.title,
+      due: item.due,
+      description: item.description,
+      category: /journal/i.test(item.title) ? "journal" : undefined,
+      url: item.url
+    });
+  }
+});
+
+
+const colors = [
+  "#C62828",
+  "#C65F00",
+  "#147BA3",
+  "#7545C4",
+  "#438515"
+];
+
+function getToday() {
+  const date = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+
+  const parts = Object.fromEntries(
+    date.map(p => [p.type, p.value])
+  );
+
+  return new Date(
+    `${parts.year}-${parts.month}-${parts.day}T00:00:00Z`
+  );
+}
+
+let currentDate = getToday();
+
+function startOfWeek(date) {
+  const result = new Date(date);
+  const day = result.getUTCDay();
+  result.setUTCDate(result.getUTCDate() - (day + 6) % 7);
+  return result;
+}
+
+function formatDate(date) {
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC"
+  });
+}
+
+
+// Canvas feeds don't include points, so show the badge only when known.
+function pointsBadge(task) {
+  return task.points == null
+    ? ""
+    : `<div class="task-points">${task.points} pts</div>`;
+}
+
+function assignmentTitle(task) {
+  if (!task.url) {
+    return task.title;
+  }
+
+  return `
+    <a class="assignment-link"
+       href="${task.url}"
+       target="_blank"
+       rel="noopener noreferrer">
+      ${task.title}
+      <span class="link-icon" aria-hidden="true">&#8599;</span>
+    </a>
+  `;
+}
+
+
+function renderReadings(referenceDate) {
+
+  const upcomingReadings = readings
+    .filter(reading =>
+      new Date(reading.date + "T00:00:00Z")
+      >= referenceDate
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 2);
+
+  if (upcomingReadings.length === 0) {
+    return "";
+  }
+
+  return `
+    <article class="task readings-panel">
+
+      <div class="task-header readings-header">
+        Upcoming Seminar Readings
+      </div>
+
+      <div class="readings-list">
+
+        ${upcomingReadings.map(reading => {
+
+          const date = new Date(
+            reading.date + "T00:00:00Z"
+          );
+
+          const url =
+            activeLinks.readings?.[reading.id];
+
+          const month = date.toLocaleDateString(
+            "en-US", {
+              month: "short",
+              timeZone: "UTC"
+            }
+          );
+
+          const weekday = date.toLocaleDateString(
+            "en-US", {
+              weekday: "short",
+              timeZone: "UTC"
+            }
+          );
+
+          return `
+            <div class="reading-item">
+
+              <div class="reading-date">
+                <span>${month}</span>
+                <strong>${date.getUTCDate()}</strong>
+                <span>${weekday}</span>
+              </div>
+
+              <div class="reading-information">
+
+                <h3>
+                  ${url
+                    ? `<a class="assignment-link"
+                          href="${url}"
+                          target="_blank"
+                          rel="noopener noreferrer">
+                         ${reading.title} &#8599;
+                       </a>`
+                    : reading.title
+                  }
+                </h3>
+
+                <p>${reading.authors}</p>
+
+                ${url
+                  ? `<a class="pdf-link"
+                        href="${url}"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                       Read PDF &#8599;
+                     </a>`
+                  : ""
+                }
+
+              </div>
+
+            </div>
+          `;
+
+        }).join("")}
+
+      </div>
+
+      <div class="reading-reminder">
+        Complete each reading before its
+        scheduled seminar.
+      </div>
+
+    </article>
+  `;
+}
+
+function renderGradeSummary() {
+  const container = document.getElementById("grade-summary");
+
+  const totalPoints = gradeCategories.reduce(
+    (sum, category) => sum + category.points, 0
+  );
+
+  let cumulativePercent = 0;
+
+  const gradientParts = gradeCategories.map(category => {
+    const start = cumulativePercent;
+    const percent = (category.points / totalPoints) * 100;
+    cumulativePercent += percent;
+    return `${category.color} ${start}% ${cumulativePercent}%`;
+  });
+
+  container.innerHTML = `
+    <div class="grade-card">
+      <div class="grade-card-header">
+        <h2>Grade Points Reminder</h2>
+        <p>How your grade is calculated</p>
+      </div>
+
+      <div class="grade-card-body">
+        <div class="donut-wrapper">
+          <div class="donut-chart"
+               style="background: conic-gradient(${gradientParts.join(", ")});">
+            <div class="donut-hole">
+              <strong>${totalPoints}</strong>
+              <span>Total<br>Points</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grade-legend">
+          ${gradeCategories.map(category => `
+            <div class="legend-item">
+              <span class="legend-color"
+                    style="background:${category.color};"></span>
+              <span class="legend-label">${category.label}</span>
+              <span class="legend-points">${category.points} pts</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCalendar() {
+  const calendar = document.getElementById("calendar");
+
+  const weekStart = startOfWeek(currentDate);
+  const weekEnd = new Date(weekStart);
+  weekEnd.setUTCDate(weekEnd.getUTCDate() + 6);
+
+  document.getElementById("today").textContent =
+    "Week of " + formatDate(weekStart) +
+    " – " + formatDate(weekEnd);
+
+  calendar.innerHTML = "";
+
+  const sorted = [...tasks].sort(
+    (a, b) => a.due.localeCompare(b.due)
+  );
+
+  // ALL ASSIGNMENTS DUE THIS WEEK
+
+  const thisWeek = sorted.filter(task => {
+    const due = new Date(task.due + "T00:00:00Z");
+    return due >= weekStart && due <= weekEnd;
+  });
+
+  // UPCOMING RESEARCH MILESTONES
+
+  const upcoming = sorted.filter(task => {
+    const due = new Date(task.due + "T00:00:00Z");
+
+    return due > weekEnd &&
+           task.category !== "journal";
+  }).slice(0, 4);
+
+  // FEATURED WEEKLY TASKS
+
+  calendar.innerHTML += `
+    <article class="task featured">
+      <div class="task-header"
+           style="background:#C62828">
+        Due This Week
+        (${thisWeek.length} tasks)
+      </div>
+
+      <div class="task-content">
+        ${
+          thisWeek.length === 0
+          ? "<p>No assignments due this week.</p>"
+          : thisWeek.map(task => `
+              <div class="weekly-task">
+                <h2>${assignmentTitle(task)}</h2>
+                ${pointsBadge(task)}
+                <p>${task.description}</p>
+                <div class="weekly-deadline">
+                  Due: ${formatDate(
+                    new Date(task.due + "T00:00:00Z")
+                  )}
+                </div>
+              </div>
+            `).join("")
+        }
+      </div>
+    </article>
+  `;
+
+  // UPCOMING SEMINAR READINGS
+
+calendar.innerHTML += renderReadings(currentDate);
+  
+  // UPCOMING SECTION TITLE
+
+  if (upcoming.length > 0) {
+    calendar.innerHTML += `
+      <h2 class="section-heading">
+        Upcoming Research Milestones
+      </h2>
+    `;
+  }
+
+  // UPCOMING CARDS
+
+  upcoming.forEach((task, index) => {
+    const due = new Date(task.due + "T00:00:00Z");
+
+    const weeks = Math.round(
+      (startOfWeek(due) - weekStart) / 604800000
+    );
+
+    const label = weeks === 1
+      ? "Next Week"
+      : `In ${weeks} Weeks`;
+
+    calendar.innerHTML += `
+      <article class="task">
+        <div class="task-header"
+             style="background:${colors[index + 1]}">
+          ${label}
+        </div>
+
+<div class="task-content">
+  <h2>${assignmentTitle(task)}</h2>
+  ${pointsBadge(task)}
+  <p>${task.description}</p>
+</div>
+
+        <div class="deadline">
+          Due: ${formatDate(due)}
+        </div>
+      </article>
+    `;
+  });
+
+  // RECURRING JOURNAL REMINDER
+
+  if (weekStart <= new Date("2027-02-28T00:00:00Z")) {
+    calendar.innerHTML += `
+      <div class="journal-reminder">
+        Research Journals are due every Sunday
+        through Week 7 (February 28).
+      </div>
+    `;
+  }
+}
+
+function changeWeek(amount) {
+  currentDate.setUTCDate(
+    currentDate.getUTCDate() + amount * 7
+  );
+  renderCalendar();
+}
+
+function resetWeek() {
+  currentDate = getToday();
+  renderCalendar();
+}
+
+function preview() {
+  currentDate = new Date("2027-01-11T00:00:00Z");
+  renderCalendar();
+}
+
+renderGradeSummary();
+renderCalendar();
+</script>
+
+</body>
+</html>
