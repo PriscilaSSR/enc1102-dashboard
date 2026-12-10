@@ -3,7 +3,7 @@ const readings = [
     id: "eker dt".replace(" ", ""),
     title: "Family Things: Attending the Household Disbandment of Older Adults",
     authors: "Ekerdt & Sergeant (2006)",
-    date: "2027-01-20"
+    date: "2027-01-19"
   },
   {
     id: "whiteFarnham",
@@ -21,12 +21,12 @@ const readings = [
     id: "Oswald",
     title: "Memes, Youth and Memory Institutions",
     authors: "Emily C. Oswald, Line Esborg, and Palmyre Pierroux (2022)",
-    date: "2027-02-15"
+    date: "2027-02-08"
   },
   {
     id: "Driscoll",
-    title: "How To Save A World: The Go-Along Interview as Game Preservation Methodology in Wurm Online",
-    authors: "Florence Smith Nicholls and Michael Cook (2024)",
-    date: "2027-03-01"
+    title: "Introduction to Primary Research: Observations, Surveys, and Interviews",
+    authors: "Dana Lynn Driscoll (2011)",
+    date: "2027-02-15"
   }
 ];
